@@ -208,6 +208,11 @@ tempCodeRunnerFile.py
 # Ruff stuff:
 .ruff_cache/
 
+# trash
+.tgt
+.kilo
+.opencode
+
 # PyPI configuration file
 .pypirc
 

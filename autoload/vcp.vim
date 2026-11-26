@@ -85,10 +85,12 @@ function! vcp#open() abort
   let l:ctx = {'bufnr': bufnr('%'), 'lnum': line('.')}
   let l:height = min([len(l:names),
         \ get(g:, 'vcp_height', get(g:, 'cp_templates_height', 15))])
-
+  let l:width = get(g:, 'vcp_width', 40)
   call popup_menu(l:names, {
-        \ 'title': ' vCP ',
+        \ 'title': ' vimCP ',
         \ 'height': l:height,
+	\ 'minwidth': l:width,
+	\ 'padding': [0,2,0,2],
         \ 'callback': function('s:insert_templates', [l:paths, l:ctx]),
         \ })
 endfunction

@@ -45,20 +45,16 @@ endfunction
 
 function! s:language(name) abort
   let l:ext = s:split_name(a:name)[1]
-  return empty(l:ext) ? '' : get(s:languages, l:ext, l:ext)
+  return empty(l:ext) ? '' : tolower(get(s:languages, l:ext, l:ext))
 endfunction
 
-function! s:label(name, width) abort
+function! s:label(name) abort
   let l:stem = s:split_name(a:name)[0]
   let l:lang = s:language(a:name)
   if empty(l:lang)
     return l:stem
   endif
-  let l:pad = a:width - strdisplaywidth(l:stem) - strdisplaywidth(l:lang)
-  if l:pad < 1
-    let l:pad = 1
-  endif
-  return l:stem . repeat(' ', l:pad) . l:lang
+  return l:stem . ' :: ' . l:lang
 endfunction
 
 function! s:template_names(dir) abort
@@ -150,9 +146,9 @@ function! vcp#open() abort
   for l:name in l:names
     let l:width = max([l:width,
           \ strdisplaywidth(s:split_name(l:name)[0])
-          \ + strdisplaywidth(s:language(l:name)) + 2])
+          \ + strdisplaywidth(s:language(l:name)) + 4])
   endfor
-  let l:labels = map(copy(l:names), {_, name -> s:label(name, l:width)})
+  let l:labels = map(copy(l:names), {_, name -> s:label(name)})
   call popup_menu(l:labels, {
         \ 'title': ' vimCP ',
         \ 'height': l:height,

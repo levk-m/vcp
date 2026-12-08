@@ -1,5 +1,66 @@
 let s:root = expand('<sfile>:p:h:h')
 
+let s:languages = {
+      \ 'rs': 'Rust',
+      \ 'py': 'Python',
+      \ 'c': 'C',
+      \ 'h': 'C',
+      \ 'cpp': 'C++',
+      \ 'cc': 'C++',
+      \ 'cxx': 'C++',
+      \ 'hpp': 'C++',
+      \ 'go': 'Go',
+      \ 'java': 'Java',
+      \ 'js': 'JavaScript',
+      \ 'mjs': 'JavaScript',
+      \ 'ts': 'TypeScript',
+      \ 'rb': 'Ruby',
+      \ 'php': 'PHP',
+      \ 'cs': 'C#',
+      \ 'kt': 'Kotlin',
+      \ 'swift': 'Swift',
+      \ 'hs': 'Haskell',
+      \ 'ml': 'OCaml',
+      \ 'scala': 'Scala',
+      \ 'sh': 'Shell',
+      \ 'bash': 'Shell',
+      \ 'lua': 'Lua',
+      \ 'pl': 'Perl',
+      \ 'r': 'R',
+      \ 'jl': 'Julia',
+      \ 'dart': 'Dart',
+      \ 'zig': 'Zig',
+      \ 'nim': 'Nim',
+      \ 'sql': 'SQL',
+      \ 'tex': 'TeX',
+      \ }
+
+function! s:split_name(name) abort
+  let l:i = strridx(a:name, '.')
+  if l:i <= 0
+    return [a:name, '']
+  endif
+  return [a:name[: l:i - 1], tolower(a:name[l:i + 1 :])]
+endfunction
+
+function! s:language(name) abort
+  let l:ext = s:split_name(a:name)[1]
+  return empty(l:ext) ? '' : get(s:languages, l:ext, l:ext)
+endfunction
+
+function! s:label(name, width) abort
+  let l:stem = s:split_name(a:name)[0]
+  let l:lang = s:language(a:name)
+  if empty(l:lang)
+    return l:stem
+  endif
+  let l:pad = a:width - strdisplaywidth(l:stem) - strdisplaywidth(l:lang)
+  if l:pad < 1
+    let l:pad = 1
+  endif
+  return l:stem . repeat(' ', l:pad) . l:lang
+endfunction
+
 function! s:template_names(dir) abort
   if !isdirectory(a:dir)
     return []
@@ -86,7 +147,13 @@ function! vcp#open() abort
   let l:height = min([len(l:names),
         \ get(g:, 'vcp_height', get(g:, 'cp_templates_height', 15))])
   let l:width = get(g:, 'vcp_width', 40)
-  call popup_menu(l:names, {
+  for l:name in l:names
+    let l:width = max([l:width,
+          \ strdisplaywidth(s:split_name(l:name)[0])
+          \ + strdisplaywidth(s:language(l:name)) + 2])
+  endfor
+  let l:labels = map(copy(l:names), {_, name -> s:label(name, l:width)})
+  call popup_menu(l:labels, {
         \ 'title': ' vimCP ',
         \ 'height': l:height,
 	\ 'minwidth': l:width,
